@@ -1692,7 +1692,7 @@ def ScrollSpy(headings=[1,2,3,4,5],       # Heading levels to map section/links 
 def LoaderButton(*c, cls='uk-btn-default', icon_func=partial(UkIcon, icon='loader'), **kwargs):
     "A button that displays a loading spinner when an HTMX request is in flight"
     loader = icon_func(cls='group-disabled:animate-spin group-enabled:hidden absolute')
-    return Button(Span(*c, cls='group-disabled:opacity-0'), loader, hx_disabled_elt='this',
+    return Button(Span(*c, cls='group-disabled:opacity-0'), loader, hx_disable='this',
             cls=stringify((cls, 'relative group disabled:cursor-not-allowed')), **kwargs)
 
 # %% ../nbs/02_franken.ipynb #000ccec9
