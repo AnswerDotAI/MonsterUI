@@ -22,7 +22,7 @@ Documentation = "https://monsterui.answer.ai/MonsterUI"
 monsterui = "monsterui._modidx:d"
 
 [project.optional-dependencies]
-dev = ['pandas', 'jinja2', 'pysym2md>=0.0.6', 'httpx']
+dev = ['pandas', 'jinja2', 'httpx']
 
 [tool.setuptools.dynamic]
 version = {attr = "monsterui.__version__"}

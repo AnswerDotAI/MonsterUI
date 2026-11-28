@@ -2,9 +2,6 @@
 
 > MonsterUI is a python library which brings styling to python for FastHTML apps.
 
-## API Reference
-- [API List](https://raw.githubusercontent.com/AnswerDotAI/MonsterUI/refs/heads/main/docs/apilist.txt): Complete API Reference
-
 ## Examples
 - [Scrollspy](https://monsterui.answer.ai/scrollspy/md): MonsterUI Scrollspy Example application
 - [Auth](https://monsterui.answer.ai/auth/md): FrankenUI Auth Example built with MonsterUI (original design by ShadCN)

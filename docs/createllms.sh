@@ -30,9 +30,6 @@ def create_llms_txt():
 > MonsterUI is a python library which brings styling to python for FastHTML apps.
 
 '''
-        "## API Reference",
-        '- [API List](https://raw.githubusercontent.com/AnswerDotAI/MonsterUI/refs/heads/main/docs/apilist.txt): Complete API Reference',
-        "",
         "## Examples",
         *[f'- {a}' for a in example_links],
         "",
