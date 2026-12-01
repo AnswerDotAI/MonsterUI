@@ -1,9 +1,0 @@
-project:
-  output-dir: _docs
-
-website:
-  title: "MonsterUI"
-  site-url: "https://Isaac-Flath.github.io/MonsterUI"
-  description: "The simplicity of FastHTML with the power of Tailwind"
-  repo-branch: main
-  repo-url: "https://github.com/Isaac-Flath/MonsterUI"

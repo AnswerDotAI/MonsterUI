@@ -18,9 +18,9 @@ dependencies = ['python-fasthtml>=0.15.0', 'fastcore', 'lxml', 'mistletoe', 'mis
 Repository = "https://github.com/AnswerDotAI/MonsterUI"
 Documentation = "https://monsterui.answer.ai/MonsterUI"
 
-[project.entry-points.nbdev]
-monsterui = "monsterui._modidx:d"
 
+[project.entry-points.fastship]
+monsterui = "monsterui._modidx:d"
 [project.optional-dependencies]
 dev = ['pandas', 'jinja2', 'httpx']
 
@@ -30,11 +30,17 @@ version = {attr = "monsterui.__version__"}
 [tool.setuptools.packages.find]
 include = ["monsterui"]
 
-[tool.nbdev]
-to_meta = ["export"]
-allowed_metadata_keys = ['solveit']
-allowed_cell_metadata_keys = ['solveit_ai']
-custom_sidebar = false
-
 [tool.chkstyle]
 skip_paths = ["_modidx.py"]
+
+[tool.fastship]
+to-meta = ["export"]
+allowed-metadata-keys = ['solveit']
+allowed-cell-metadata-keys = ['solveit_ai']
+math = "dollars"
+title = "MonsterUI"
+site-url = "https://Isaac-Flath.github.io/MonsterUI"
+description = "The simplicity of FastHTML with the power of Tailwind"
+open-graph = true
+twitter-card = true
+toc = true
