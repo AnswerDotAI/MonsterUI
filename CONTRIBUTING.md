@@ -4,15 +4,15 @@
 
 > The code for all components in the library in the Jupyter notebooks (.ipynb files).   Edit those, not the .py files.
 
-This is an [nbdev](https://nbdev.fast.ai/) library. The notebooks are located in `nbs`.  
+This is a [fastship](https://ship.fast.ai/) library. The notebooks are located in `ship`.
 
 ### Exporting the Modules
 
-You can use `nbdev-export` to export the notebooks to the library directory, `monsterui`.  
+You can use `ship-export` to export the notebooks to the library directory, `monsterui`.
 
 ### Cleaning NB metadad
 
-You can use `nbdev_clean` to clean the nb metadata from the .py files.  
+You can use `ship-clean` to clean notebook metadata.
 
 ## Docs Contributions
 
