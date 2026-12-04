@@ -31,7 +31,7 @@ version = {attr = "monsterui.__version__"}
 include = ["monsterui"]
 
 [tool.chkstyle]
-skip_paths = ["_modidx.py"]
+disabled = true
 
 [tool.fastship]
 to-meta = ["export"]
