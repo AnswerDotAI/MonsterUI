@@ -53,7 +53,7 @@ you - but they are helpful productivity tools. Take a look inside the
 
 - [llms.txt](https://raw.githubusercontent.com/AnswerDotAI/MonsterUI/refs/heads/main/docs/llms.txt): Links to what is included
 
-In addition you can add `/md` (for markdown) to a url to get a markdown representation and `/rmd` for rendered markdown representation (nice for looking to see what would be put into context).
+In addition you can add `?o=md` (or `&o=md`, for markdown) to a url to get a markdown representation and `?o=rmd` (or `&o=rmd`) for rendered markdown representation (nice for looking to see what would be put into context).
 
 ### Step by Step
 

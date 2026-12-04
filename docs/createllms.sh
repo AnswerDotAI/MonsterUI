@@ -11,17 +11,17 @@ def create_llms_txt():
     examples = [f for f in Path('examples').glob('*.py') if not f.name.startswith('__') and f.name.endswith('.py')]
     example_links = []
     for f in examples:
-        content = httpx.get(f"{base}/{f.stem}/md").text
+        content = httpx.get(f"{base}/{f.stem}?o=md").text
         first_line = content.split('\n')[0].strip('# ').strip('"')
-        example_links.append(f"[{f.stem.title()}]({base}/{f.name[:-3]}/md): {first_line}")
+        example_links.append(f"[{f.stem.title()}]({base}/{f.stem}?o=md): {first_line}")
     
     # Get reference files with their H1 headings
     reference_fns = L([o for o in dir(api_reference) if o.startswith('docs_')])
     api_links = []
     for f in reference_fns:
-        content = httpx.get(f"{base}/api_ref/{f}/md").text
+        content = httpx.get(f"{base}/api_ref?fn={f}&o=md").text
         first_heading = content.split('\n')[0].strip('# ')
-        api_links.append(f"[{fname2title(f)}]({base}/api_ref/{f}/md): {first_heading}")
+        api_links.append(f"[{fname2title(f)}]({base}/api_ref?fn={f}&o=md): {first_heading}")
     
     # Create content
     content = [
@@ -35,8 +35,8 @@ def create_llms_txt():
         "",
         "## Optional", 
         *[f'- {a}' for a in api_links],
-        "- [Layout](https://monsterui.answer.ai/tutorial_layout/md): MonsterUI Page Layout Guide",
-        "- [Spacing](https://monsterui.answer.ai/tutorial_spacing/md): Padding & Margin & Spacing, Oh my! (MonsterUI Spacing Guide)",
+        "- [Layout](https://monsterui.answer.ai/tutorial_layout?o=md): MonsterUI Page Layout Guide",
+        "- [Spacing](https://monsterui.answer.ai/tutorial_spacing?o=md): Padding & Margin & Spacing, Oh my! (MonsterUI Spacing Guide)",
     ]
     
     # Write to file

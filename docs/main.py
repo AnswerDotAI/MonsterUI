@@ -65,53 +65,45 @@ from examples.playground import index as playground_homepage
 from examples.mail import index as mail_homepage
 from examples.scrollspy import index as scrollspy_homepage
 from examples.ticket import index as ticket_homepage
-def _example_route(name, homepage, o:str, request=None):
+def _example_route(fn, homepage, o:str, request=None):
     match o:
-        case 'code' | 'rmd': return Div(render_md(f'''```python\n\n{open(f'examples/{name}.py').read()}\n\n```'''))
-        case 'md': return PlainTextResponse(open(f'examples/{name}.py').read())
-        case _: return _create_example_page(homepage, request)
+        case 'code' | 'rmd': return Div(render_md(f'''```python\n\n{open(f'examples/{fn.__name__}.py').read()}\n\n```'''))
+        case 'md': return PlainTextResponse(open(f'examples/{fn.__name__}.py').read())
+        case _:
+            btn = DivRAligned(A("See Code", href=fn.to(o='code'), cls='m-4 uk-btn'+ButtonT.default))
+            return _create_example_page(Div(btn, homepage()), request)
 
 _create_example_page = partial(_create_page, sidebar_section='Examples')
 
-@rt('/scrollspy')
-@rt('/scrollspy/{o}')
-def scrollspy(o:str='', request=None): return _example_route('scrollspy', Div(DivRAligned(A("See Code",href='/scrollspy/code',cls='m-4 uk-btn'+ButtonT.default)),scrollspy_homepage()), o, request)
+@rt
+def scrollspy(o:str='', request=None): return _example_route(scrollspy, scrollspy_homepage, o, request)
 
-@rt('/ticket')
-@rt('/ticket/{o}')
-def ticket(o:str='', request=None): return _example_route('ticket', Div(DivRAligned(A("See Code",href='/ticket/code',cls='m-4 uk-btn'+ButtonT.default)),ticket_homepage()), o, request)
+@rt
+def ticket(o:str='', request=None): return _example_route(ticket, ticket_homepage, o, request)
 
-@rt('/tasks')
-@rt('/tasks/{o}')
-def tasks(o:str='', request=None): return _example_route('tasks', Div(DivRAligned(A("See Code",href='/tasks/code',cls='m-4 uk-btn'+ButtonT.default)),tasks_homepage()), o, request)
+@rt
+def tasks(o:str='', request=None): return _example_route(tasks, tasks_homepage, o, request)
 
-@rt('/cards')
-@rt('/cards/{o}')
-def cards(o:str, request=None): return _example_route('cards', Div(DivRAligned(A("See Code",href='/cards/code',cls='m-4 uk-btn'+ButtonT.default)),cards_homepage()), o, request)
+@rt
+def cards(o:str='', request=None): return _example_route(cards, cards_homepage, o, request)
 
-@rt('/dashboard')
-@rt('/dashboard/{o}')
-def dashboard(o:str, request=None): return _example_route('dashboard', Div(DivRAligned(A("See Code",href='/dashboard/code',cls='m-4 uk-btn'+ButtonT.default)),dashboard_homepage()), o, request)
+@rt
+def dashboard(o:str='', request=None): return _example_route(dashboard, dashboard_homepage, o, request)
 
-@rt('/forms')
-@rt('/forms/{o}')
-def forms(o:str, request=None): return _example_route('forms', Div(DivRAligned(A("See Code",href='/forms/code',cls='m-4 uk-btn'+ButtonT.default)),forms_homepage()), o, request)
+@rt
+def forms(o:str='', request=None): return _example_route(forms, forms_homepage, o, request)
 
-@rt('/music')
-@rt('/music/{o}')
-def music(o:str, request=None): return _example_route('music', Div(DivRAligned(A("See Code",href='/music/code',cls='m-4 uk-btn'+ButtonT.default)),music_homepage()), o, request)
+@rt
+def music(o:str='', request=None): return _example_route(music, music_homepage, o, request)
 
-@rt('/auth')
-@rt('/auth/{o}')
-def auth(o:str, request=None): return _example_route('auth', Div(DivRAligned(A("See Code",href='/auth/code',cls='m-4 uk-btn'+ButtonT.default)),auth_homepage()), o, request)
+@rt
+def auth(o:str='', request=None): return _example_route(auth, auth_homepage, o, request)
 
-@rt('/playground')
-@rt('/playground/{o}')
-def playground(o:str, request=None): return _example_route('playground', Div(DivRAligned(A("See Code",href='/playground/code',cls='m-4 uk-btn'+ButtonT.default)),playground_homepage()), o, request)
+@rt
+def playground(o:str='', request=None): return _example_route(playground, playground_homepage, o, request)
 
-@rt('/mail')
-@rt('/mail/{o}')    
-def mail(o:str, request=None): return _example_route('mail', Div(DivRAligned(A("See Code",href='/mail/code',cls='m-4 uk-btn'+ButtonT.default)),mail_homepage()), o, request)
+@rt
+def mail(o:str='', request=None): return _example_route(mail, mail_homepage, o, request)
 
 ###
 # Build the API Reference Pages
@@ -121,35 +113,23 @@ import api_reference.api_reference as api_reference
 def fname2title(ref_fn_name): return ref_fn_name[5:].replace('_',' | ').title() 
 
 reference_fns = L([o for o in dir(api_reference) if o.startswith('docs_')])
-@rt('/api_ref/{o}')
-def api_route(request, o:str):
-    if o not in reference_fns: raise HTTPException(404)
-    content = getattr(api_reference, o)()
+@rt
+def api_ref(request, fn:str, o:str=''):
+    if fn not in reference_fns: raise HTTPException(404)
+    content = getattr(api_reference, fn)()
+    if o=='md': return PlainTextResponse(html2md(to_xml(content)))
+    if o=='rmd': return Div(render_md(html2md(to_xml(content))))
     return _create_page(Container(content), request=request, sidebar_section='API Reference')
-
-@rt('/api_ref/{o}/md')
-def api_route_md(request, o:str):
-    if o not in reference_fns: raise HTTPException(404)
-    content = getattr(api_reference, o)()
-    return PlainTextResponse(html2md(to_xml(content)))
-
-@rt('/api_ref/{o}rmd')
-def api_route_md(request, o:str):
-    if o not in reference_fns: raise HTTPException(404)
-    content = getattr(api_reference, o)()
-    return Div(render_md(html2md(to_xml(content))))
 
 ###
 # Build the Guides Pages
 ###
-@rt('/tutorial_spacing')
-@rt('/tutorial_spacing/{o}')
+@rt
 def tutorial_spacing(o:str='', request=None): 
     if o=='md': return PlainTextResponse(read_html(f'https://monsterui.answer.ai/tutorial_spacing', sel='#content'))
     if o=='rmd': return Div(render_md(read_html(f'https://monsterui.answer.ai/tutorial_spacing', sel='#content')))
     return _create_page(render_nb('guides/Spacing.ipynb'), request, 'Guides')
-@rt('/tutorial_layout')
-@rt('/tutorial_layout/{o}')
+@rt
 def tutorial_layout(o:str='', request=None): 
     if o=='md': return PlainTextResponse(read_html(f'https://monsterui.answer.ai/tutorial_layout', sel='#content'))
     if o=='rmd': return Div(render_md(read_html(f'https://monsterui.answer.ai/tutorial_layout', sel='#content')))
@@ -169,10 +149,8 @@ def theme_switcher(request):
 
 gs_path = Path('getting_started')
 
-@rt('/tutorial_app')
-@rt('/tutorial_app/{o}')
+@rt
 def tutorial_app(o:str='', request=None):
-    pass
     if o=='md': return PlainTextResponse(read_html(f'https://monsterui.answer.ai/tutorial_app', sel='#content'))
     if o=='rmd': return Div(render_md(read_html(f'https://monsterui.answer.ai/tutorial_app', sel='#content')))
     app_code = open(gs_path/'app_product_gallery.py').read()
@@ -195,8 +173,7 @@ For example, try replacing `H4` with `fh.H4` or `Button` with `fh.Button`."""),
         app_rendered)
     return _create_page(content, request, 'Getting Started')
 
-@rt('/')
-@rt('/{o}')
+@rt
 def index(o:str='', request=None):
     if o=='md': return PlainTextResponse(read_html(f'https://monsterui.answer.ai/getting_started', sel='#content'))
     if o=='rmd': return Div(render_md(read_html(f'https://monsterui.answer.ai/getting_started', sel='#content')))
@@ -222,7 +199,7 @@ def sidebar(open_section):
         NavParentLi(
             A(DivFullySpaced("API Reference", )),
             NavContainer(
-                *[create_li(fname2title(o), f"/api_ref/{o}") for o in reference_fns],
+                *[create_li(fname2title(o), api_ref.to(fn=o)) for o in reference_fns],
                 parent=False,  
             ),
             cls='uk-open' if open_section=='API Reference' else ''
@@ -243,16 +220,16 @@ def sidebar(open_section):
             A(DivFullySpaced('Examples', )),
             NavContainer(
                 *[create_li(title, href) for title, href in [
-                    ('Task', '/tasks/'),
-                    ('Card', '/cards/'),
-                    ('Dashboard', '/dashboard/'),
-                    ('Form', '/forms/'),
-                    ('Music', '/music/'),
-                    ('Auth', '/auth/'),
-                    ('Playground', '/playground/'),
-                    ('Mail', '/mail/'),
-                    ('Ticket', '/ticket/'),
-                    ('Scrollspy', '/scrollspy/'),
+                    ('Task', tasks),
+                    ('Card', cards),
+                    ('Dashboard', dashboard),
+                    ('Form', forms),
+                    ('Music', music),
+                    ('Auth', auth),
+                    ('Playground', playground),
+                    ('Mail', mail),
+                    ('Ticket', ticket),
+                    ('Scrollspy', scrollspy),
                 ]],
                 parent=False
             ),
