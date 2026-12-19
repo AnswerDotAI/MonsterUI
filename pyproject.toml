@@ -4,7 +4,6 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "monsterui"
-dynamic = ["version"]
 description = "The simplicity of FastHTML with the power of Tailwind"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,6 +12,7 @@ authors = [{name = "isaac flath", email = "isaac.flath@gmail.com"}]
 keywords = ['nbdev', 'jupyter', 'notebook', 'python']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
 dependencies = ['python-fasthtml>=0.15.0', 'fastcore', 'lxml', 'mistletoe', 'mistlefoot>=0.0.8', 'beautifulsoup4']
+version = "1.0.49"
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/MonsterUI"
@@ -23,9 +23,6 @@ Documentation = "https://monsterui.answer.ai/MonsterUI"
 monsterui = "monsterui._modidx:d"
 [project.optional-dependencies]
 dev = ['pandas', 'jinja2', 'httpx']
-
-[tool.setuptools.dynamic]
-version = {attr = "monsterui.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["monsterui"]
