@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 1.0.49
+
+### Bug Fixes
+
+- Restore Markdown views in the docs server ([#168](https://github.com/AnswerDotAI/MonsterUI/pull/168)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 1.0.48
 
 ### New Features
