@@ -4,7 +4,7 @@ from monsterui.all import *
 from fasthtml.components import Uk_theme_switcher
 from utils import render_nb
 from pathlib import Path
-from toolslm.download import read_html,html2md
+from toolslm.download import read_url,html2md
 from starlette.responses import PlainTextResponse
 import httpx
 
@@ -15,8 +15,8 @@ def _not_found(req, exc):
         try:
             r = httpx.head(url, follow_redirects=True, timeout=1.0)
             if r.status_code < 400:  # Accept 2xx and 3xx status codes
-                if _path.endswith('.rmd') or _path.endswith('/rmd'): return Container(render_md(read_html(url, sel='#content')))
-                elif _path.endswith('.md') or _path.endswith('/md'): return PlainTextResponse(read_html(url, sel='#content'))
+                if _path.endswith('.rmd') or _path.endswith('/rmd'): return Container(render_md(read_url(url, selector='#content')))
+                elif _path.endswith('.md') or _path.endswith('/md'): return PlainTextResponse(read_url(url, selector='#content'))
         except (httpx.TimeoutException, httpx.NetworkError): pass    
     return _create_page(
         Container(Card(CardBody(H1("404 - Page Not Found"), P("The page you're looking for doesn't exist.")))),
@@ -126,13 +126,13 @@ def api_ref(request, fn:str, o:str=''):
 ###
 @rt
 def tutorial_spacing(o:str='', request=None): 
-    if o=='md': return PlainTextResponse(read_html(f'https://monsterui.answer.ai/tutorial_spacing', sel='#content'))
-    if o=='rmd': return Div(render_md(read_html(f'https://monsterui.answer.ai/tutorial_spacing', sel='#content')))
+    if o=='md': return PlainTextResponse(read_url(f'https://monsterui.answer.ai/tutorial_spacing', selector='#content'))
+    if o=='rmd': return Div(render_md(read_url(f'https://monsterui.answer.ai/tutorial_spacing', selector='#content')))
     return _create_page(render_nb('guides/Spacing.ipynb'), request, 'Guides')
 @rt
 def tutorial_layout(o:str='', request=None): 
-    if o=='md': return PlainTextResponse(read_html(f'https://monsterui.answer.ai/tutorial_layout', sel='#content'))
-    if o=='rmd': return Div(render_md(read_html(f'https://monsterui.answer.ai/tutorial_layout', sel='#content')))
+    if o=='md': return PlainTextResponse(read_url(f'https://monsterui.answer.ai/tutorial_layout', selector='#content'))
+    if o=='rmd': return Div(render_md(read_url(f'https://monsterui.answer.ai/tutorial_layout', selector='#content')))
     return _create_page(render_nb('guides/Layout.ipynb'), request,  'Guides',)
 
 ###
@@ -151,8 +151,8 @@ gs_path = Path('getting_started')
 
 @rt
 def tutorial_app(o:str='', request=None):
-    if o=='md': return PlainTextResponse(read_html(f'https://monsterui.answer.ai/tutorial_app', sel='#content'))
-    if o=='rmd': return Div(render_md(read_html(f'https://monsterui.answer.ai/tutorial_app', sel='#content')))
+    if o=='md': return PlainTextResponse(read_url(f'https://monsterui.answer.ai/tutorial_app', selector='#content'))
+    if o=='rmd': return Div(render_md(read_url(f'https://monsterui.answer.ai/tutorial_app', selector='#content')))
     app_code = open(gs_path/'app_product_gallery.py').read()
     app_rendered = Div(Pre(Code(app_code)))
     content = Container(cls='space-y-4')(
@@ -175,8 +175,8 @@ For example, try replacing `H4` with `fh.H4` or `Button` with `fh.Button`."""),
 
 @rt
 def index(o:str='', request=None):
-    if o=='md': return PlainTextResponse(read_html(f'https://monsterui.answer.ai/getting_started', sel='#content'))
-    if o=='rmd': return Div(render_md(read_html(f'https://monsterui.answer.ai/getting_started', sel='#content')))
+    if o=='md': return PlainTextResponse(read_url(f'https://monsterui.answer.ai/getting_started', selector='#content'))
+    if o=='rmd': return Div(render_md(read_url(f'https://monsterui.answer.ai/getting_started', selector='#content')))
     content = Container(render_md(open(gs_path/'GettingStarted.md').read()))
     return _create_page(content, request,  'Getting Started')
 
