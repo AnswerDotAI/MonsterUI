@@ -12,7 +12,7 @@ authors = [{name = "isaac flath", email = "isaac.flath@gmail.com"}]
 keywords = ['nbdev', 'jupyter', 'notebook', 'python']
 classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
 dependencies = ['python-fasthtml>=0.15.0', 'fastcore', 'lxml', 'mistletoe', 'mistlefoot>=0.0.8', 'beautifulsoup4']
-version = "1.0.50"
+version = "1.0.51"
 
 [project.urls]
 Repository = "https://github.com/AnswerDotAI/MonsterUI"
