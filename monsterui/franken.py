@@ -1247,10 +1247,6 @@ class ScrollspyT(VEnum):
     bold = 'navbar-bold'
 
 # %% #398e8988
-def _bp(cls, bp='md'):
-    "Prefix each class with a responsive breakpoint"
-    return ' '.join(f'{bp}:{c}' for c in stringify(cls).split())
-
 def NavBar(*c, # Components for right side of navbar (often A tag links)
            brand=H3("Title"), # Brand/logo component for left side
            right_cls='items-center gap-3', # Classes for desktop links layout
@@ -1274,8 +1270,9 @@ def NavBar(*c, # Components for right side of navbar (often A tag links)
     tgl_btn = fh.Button(Span('Open main menu', cls='sr-only'), mobile_icon, aria_controls=menu_id,
                         type='button', data_uk_toggle=f'target: #{menu_id}; cls: hidden',
                         cls=f'{bp}:hidden inline-flex items-center justify-center uk-rounded focus:outline-none focus:ring-2 p-2')
-    links = Div(Div(*c, cls=f'flex {mobile_cls} {bp}:flex-row {_bp(right_cls, bp)}', uk_scrollspy_nav=uk_scrollspy_nav),
-                id=menu_id, cls=f'hidden mt-2 {bp}:mt-0 w-full {bp}:block {bp}:w-auto {stringify(wrapper_cls)}')
+    desktop = ' '.join(f'{bp}:{name}' for name in stringify(right_cls).split())
+    items = Div(*c, cls=f'flex {stringify(mobile_cls)} {bp}:flex-row {desktop}', uk_scrollspy_nav=uk_scrollspy_nav)
+    links = Div(items, id=menu_id, cls=f'hidden mt-2 {bp}:mt-0 w-full {bp}:block {bp}:w-auto {stringify(wrapper_cls)}')
     return Nav(brand, tgl_btn, links, cls=(base_cls, stringify(scrollspy_cls), sticky_cls), **kwargs)
 
 # %% #a6ea2c0e
