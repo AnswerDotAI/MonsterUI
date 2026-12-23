@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 1.0.50
+
+### Bug Fixes
+
+- Apply tuple-valued mobile classes to NavBar links ([#169](https://github.com/AnswerDotAI/MonsterUI/pull/169)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 1.0.49
 
 ### Bug Fixes
