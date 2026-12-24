@@ -1202,12 +1202,10 @@ def NavContainer(*li, # List items are navigation elements (Special `Li` such as
                  **kwargs # Additional args
                  )->FT: # FT Component that is a list of `Li` styled for a sidebar navigation menu
     "Creates a navigation container (useful for creating a sidebar navigation).  A Nav is a list (NavBar is something different)"
-    _uk_scrollspy_nav = False
-    if uk_scrollspy_nav:
-        if isinstance(uk_scrollspy_nav, bool):  _uk_scrollspy_nav = 'closest: li; scroll: true' if uk_scrollspy_nav else False
-        else:  _uk_scrollspy_nav = uk_scrollspy_nav
-    _sticky = 'float-left sticky top-4 hidden md:block' if sticky else ''
-    return fh.Ul(*li, uk_nav=uk_nav, cls=(f"uk-nav{'' if parent else '-sub'}", stringify(cls), _sticky), uk_scrollspy_nav=_uk_scrollspy_nav, **kwargs)
+    if uk_scrollspy_nav is True: uk_scrollspy_nav = 'closest: li; scroll: true'
+    sticky_cls = 'float-left sticky top-4 hidden md:block' if sticky else ''
+    cls = ('uk-nav' if parent else 'uk-nav-sub', stringify(cls), sticky_cls)
+    return fh.Ul(*li, uk_nav=uk_nav, cls=cls, uk_scrollspy_nav=uk_scrollspy_nav or False, **kwargs)
 
 # %% #0539b25a
 def NavParentLi(*nav_container, # `NavContainer` container for a nested nav with `parent=False`)
@@ -1645,7 +1643,7 @@ spy_js = r'''
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-');
 const frag = document.createDocumentFragment();
 
-document.querySelector('%s').querySelectorAll('%s').forEach((h,i) => {
+document.querySelector(%s).querySelectorAll(%s).forEach((h,i) => {
   const text = h.textContent.trim();
   const id = slug(text)+'_'+i; h.id = id;
   const li = document.createElement('li'), a = document.createElement('a');
@@ -1656,7 +1654,7 @@ document.querySelector('%s').querySelectorAll('%s').forEach((h,i) => {
   a.className = '!line-clamp-1';
   li.append(a); frag.append(li);
 });
-document.getElementById('%s').append(frag);
+document.getElementById(%s).append(frag);
 '''
 
 spy_scrolling = '''
@@ -1679,11 +1677,11 @@ def ScrollSpy(headings=[1,2,3,4,5],       # Heading levels to map section/links 
               **kwargs
               )->FT:
     "Standalone Scrollspy nav menu, mapping heading tags from target into link"
-    js = spy_js % (target_sel, ','.join([f'h{i}' for i in headings]), nav_id)
-    if auto_scroll: js+=spy_scrolling
+    selector = ','.join(f'h{i}' for i in headings)
+    js = spy_js % tuple(json.dumps(s).replace('<', r'\u003c') for s in (target_sel, selector, nav_id))
+    if auto_scroll: js += spy_scrolling
     nav_args = f'closest: li;offset: {offset};scroll: {str(smooth_scroll).lower()};'
-    return Ul(Script(Safe(js), type='module'), data_uk_scrollspy_nav=nav_args,
-                      id=nav_id, cls=f'uk-nav uk-nav-default {cls}', **kwargs)
+    return NavContainer(fh.Script(js, type='module'), data_uk_scrollspy_nav=nav_args, id=nav_id, cls=(NavT.default, cls), **kwargs)
 
 # %% #ebfb6fa9
 def LoaderButton(*c, cls='uk-btn-default', icon_func=partial(UkIcon, icon='loader'), **kwargs):
