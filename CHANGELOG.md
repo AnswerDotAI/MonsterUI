@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 1.0.51
+
+### Bug Fixes
+
+- Quote ScrollSpy selectors and navigation IDs safely ([#170](https://github.com/AnswerDotAI/MonsterUI/pull/170)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 1.0.50
 
 ### Bug Fixes
