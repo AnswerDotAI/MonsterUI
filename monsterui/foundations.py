@@ -16,7 +16,8 @@ from fastcore.all import *
 def stringify(o # String, Tuple, or Enum options we want stringified
              ): # String that can be passed FT comp args (such as `cls=`)
     "Converts input types into strings that can be passed to FT components"  
-    if is_listy(o): return ' '.join(map(str,o)) if o else ""
+    if o is None: return ""
+    if is_listy(o): return ' '.join(map(str,filter(lambda x: x is not None,o)))
     return o.__str__()
 
 # %% #4a38717d
