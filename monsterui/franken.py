@@ -654,6 +654,9 @@ def Switch(*c, # contents of Switch tag (often nothing)
 Textarea = TextArea
 
 # %% #a6d644ea
+def _file_input(multiple, accept, id, name):
+    return fh.Input(type='file', multiple=multiple, accept=accept, id=id, name=name)
+
 def Upload(*c, # Contents of Upload tag button (often text)
           cls=(), # Classes in addition to Upload styling
           multiple=False, # Whether to allow multiple file selection
@@ -664,12 +667,8 @@ def Upload(*c, # Contents of Upload tag button (often text)
           **kwargs # Additional args for the outer div
           )->FT: # Div(Input(type='file'), Button(...))
     "A file upload component with default styling"
-    input_kwargs = {'type': 'file', 'multiple': multiple}
-    if accept: input_kwargs['accept'] = accept
-    if id: input_kwargs['id'] = id
-    if name: input_kwargs['name'] = name
     return Div(
-        fh.Input(**input_kwargs),
+        _file_input(multiple, accept, id, name),
         Button(*c, cls=button_cls, submit=False, tabindex="-1"),
         cls=('w-full js-upload', stringify(cls)),
         uk_form_custom=True)
@@ -683,12 +682,8 @@ def UploadZone(*c, # Contents of UploadZone tag (often text or other tags)
                **kwargs # Additional args for the outer div
                )->FT:
     "A file drop zone component with default styling"
-    input_kwargs = {'type': 'file', 'multiple': multiple}
-    if accept: input_kwargs['accept'] = accept 
-    if id: input_kwargs['id'] = id
-    if name: input_kwargs['name'] = name
     return Div(
-        Div(fh.Input(**input_kwargs),
+        Div(_file_input(multiple, accept, id, name),
             Span(*c),
             uk_form_custom=True, 
             cls='w-full'),
@@ -728,34 +723,33 @@ def UkFormSection(title, description, *c, button_txt='Update', outer_margin=6, i
 
 # %% #56e7ca16
 def GenericLabelInput(
-               label:str|FT, # FormLabel content (often text)
-               lbl_cls='', # Additional classes for FormLabel
-               input_cls='', # Additional classes for user input (Input, Select, etc)
-               container=Div, # Container to wrap label and input in (default is Div)
-               cls='', # Classes on container (default is '')
-               id=None, # id for label and input (`id`, `name` and `for` attributes are set to this value).  If `label` is str, this defaults to `label.lower()`
-               input_fn=noop, # User input FT component 
-                **kwargs # Additional args for user input
-                ): 
-    "`Div(Label,Input)` component with Uk styling injected appropriately. Generally you should higher level API, such as `LabelInput` which is created for you in this library"
-    if not id and isinstance(label, str): id = label.lower()
-    if isinstance(label, str) or label.tag != 'label': 
-        label = FormLabel(cls=stringify(lbl_cls), fr=id)(label)
-    inp = input_fn(id=id, cls=stringify(input_cls), **kwargs)        
-    if container: return container(label, inp, cls=stringify(cls))
-    return label, inp
+    label:str|FT, # FormLabel content (often text)
+    lbl_cls='', # Additional classes for FormLabel
+    input_cls='', # Additional classes for user input (Input, Select, etc)
+    container=Div, # Container to wrap label and input in (default is Div)
+    cls='', # Classes on container (default is '')
+    id=None, # Control ID, default name and label's `for`. With a text label, None derives the ID from `label.lower()`; an empty string leaves it blank.
+    input_fn=noop, # User input FT component
+    input_first=False, # Place the control before its label
+    **kwargs # Additional args for user input
+):
+    "Pair a form control with its label. Pass `container=None` to return the pair unwrapped."
+    if id is None and isinstance(label, str): id = label.lower()
+    if isinstance(label, str) or label.tag != 'label': label = FormLabel(label, cls=lbl_cls, fr=id)
+    inp = input_fn(id=id, cls=stringify(input_cls), **kwargs)
+    pair = (inp, label) if input_first else (label, inp)
+    return container(*pair, cls=stringify(cls)) if container else pair
 
 # %% #b878694f
 def LabelInput(label:str|FT, # FormLabel content (often text)
                lbl_cls='', # Additional classes for `FormLabel`
                input_cls='', # Additional classes for `Input`
                cls='space-y-2', # Classes on container (default is `'space-y-2'` to prevent scrunched up form elements)
-               id='', # id for `FormLabel` and `Input` (`id`, `name` and `for` attributes are set to this value)
+               id=None, # id for `FormLabel` and `Input` (`id`, `name` and `for` attributes are set to this value)
                 **kwargs # Additional args for `Input`
                )->FT:  # Div(cls='space-y-2')(`FormLabel`, `Input`)
     "A `FormLabel` and `Input` pair that provides default spacing and links/names them based on id"
-    return GenericLabelInput(label=label, lbl_cls=lbl_cls, input_cls=input_cls,
-                             container=Div, cls=cls, id=id, input_fn=Input, **kwargs)
+    return GenericLabelInput(label, lbl_cls, input_cls, cls=cls, id=id, input_fn=Input, **kwargs)
 
 # %% #ea4c8a92
 def LabelTextArea(label:str|FT, # FormLabel content (often text)
@@ -763,12 +757,11 @@ def LabelTextArea(label:str|FT, # FormLabel content (often text)
                   lbl_cls='', # Additional classes for `FormLabel`
                   input_cls='', # Additional classes for `TextArea`
                   cls='space-y-2', # Classes on container (default is `'space-y-2'` to prevent scrunched up form elements)
-                  id='', # id for `FormLabel` and `TextArea` (`id`, `name` and `for` attributes are set to this value)
+                  id=None, # id for `FormLabel` and `TextArea` (`id`, `name` and `for` attributes are set to this value)
                   **kwargs # Additional args for `TextArea`
                   )->FT:  # Div(cls='space-y-2')(`FormLabel`, `TextArea`)
     def text_area_with_value(**kw): return TextArea(value, **kw)
-    return GenericLabelInput(label=label, lbl_cls=lbl_cls, input_cls=input_cls,
-                             container=Div, cls=cls, id=id, input_fn=text_area_with_value, **kwargs)
+    return GenericLabelInput(label, lbl_cls, input_cls, cls=cls, id=id, input_fn=text_area_with_value, **kwargs)
 
 # %% #c5809ab0
 @delegates(GenericLabelInput, but=['input_fn','cls'])
@@ -776,11 +769,10 @@ def LabelSwitch(label:str|FT, # FormLabel content (often text)
                lbl_cls='', # Additional classes for `FormLabel`
                input_cls='', # Additional classes for `Switch`
                cls='space-x-2', # Classes on container (default is `'space-x-2'` to prevent scrunched up form elements)
-               id='', # id for `FormLabel` and `Switch` (`id`, `name` and `for` attributes are set to this value)
+               id=None, # id for `FormLabel` and `Switch` (`id`, `name` and `for` attributes are set to this value)
                 **kwargs # Additional args for `Switch`
                )->FT:  # Div(cls='space-y-2')(`FormLabel`, `Switch`)
-    return GenericLabelInput(label=label, lbl_cls=lbl_cls, input_cls=input_cls,
-                             container=Div, cls=cls, id=id, input_fn=Switch, **kwargs)
+    return GenericLabelInput(label, lbl_cls, input_cls, cls=cls, id=id, input_fn=Switch, **kwargs)
 
 # %% #9fdc52d0
 def LabelRadio(label:str|FT, # FormLabel content (often text)
@@ -792,11 +784,7 @@ def LabelRadio(label:str|FT, # FormLabel content (often text)
                 **kwargs # Additional args for `Radio`
                )->FT:  # Div(cls='flex items-center space-x-2')(`FormLabel`, `Radio`)
     "A FormLabel and Radio pair that provides default spacing and links/names them based on id"
-    if isinstance(label, str) or label.tag != 'label': 
-        label = FormLabel(cls=stringify(lbl_cls), fr=id)(label)
-    inp = Radio(id=id, cls=stringify(input_cls), **kwargs)        
-    if container: return container(inp, label, cls=stringify(cls))
-    return inp, label
+    return GenericLabelInput(label, lbl_cls, input_cls, container, cls, id, Radio, input_first=True, **kwargs)
 
 # %% #914769f7
 def LabelCheckboxX(label:str|FT, # FormLabel content (often text)
@@ -808,12 +796,7 @@ def LabelCheckboxX(label:str|FT, # FormLabel content (often text)
                 **kwargs # Additional args for `CheckboxX`
                )->FT:  # Div(cls='flex items-center space-x-2')(`FormLabel`, `CheckboxX`)
     "A FormLabel and CheckboxX pair that provides default spacing and links/names them based on id"
-    if not id: id = fh.unqid()
-    if isinstance(label, str) or label.tag != 'label': 
-        label = FormLabel(cls=stringify(lbl_cls), fr=id)(label)
-    inp = CheckboxX(id=id, cls=stringify(input_cls), **kwargs)        
-    if container: return container(inp, label, cls=stringify(cls))
-    return inp, label
+    return GenericLabelInput(label, lbl_cls, input_cls, container, cls, id or fh.unqid(), CheckboxX, input_first=True, **kwargs)
 
 # %% #138d303a
 def Options(*c,                    # Content for an `Option`
@@ -834,64 +817,33 @@ def Select(*option,            # Options for the select dropdown (can use `Optio
           searchable=False,   # Whether the select should be searchable
           insertable=False,   # Whether to allow user-defined options to be added
           select_kwargs=None, # Additional Arguments passed to Select
-          
            **kwargs           # Additional arguments passed to Uk_select
-          ):          
+          ):
     "Creates a select dropdown with uk styling and option for adding a search box"
-    inp_cls, cls, cls_custom= map(stringify, (inp_cls, cls, cls_custom))
-    select_kwargs = ifnone(select_kwargs, {})
-
-    if 'hx_trigger' not in kwargs: kwargs['hx_trigger']=''
-    if 'change' in kwargs['hx_trigger']:
+    trigger = kwargs.get('hx_trigger', '')
+    if 'change' in trigger:
         if not id: id = fh.unqid()
-        kwargs['hx_trigger'] = kwargs['hx_trigger'].replace('changed', f'uk-select:input from:#{id}')
-        kwargs['hx_trigger'] = kwargs['hx_trigger'].replace('change', f'uk-select:input from:#{id}')
-    
-    if 'delay' not in kwargs['hx_trigger']:
-        kwargs['hx_trigger'] +=  ' delay:100ms'
-    
-    if 'hx_include' not in kwargs: kwargs['hx_include']=''
-    kwargs['hx_include'] += ' this'
-    kwargs['hx_include'] = kwargs['hx_include'].strip()
-        
-    if id and not name: name = id
-
-    uk_select = Uk_select(fh.Select(*option, hidden=True, 
-                                    **select_kwargs, 
-                                    
-                                    ),
-                         cls_custom=cls_custom,
-                         searchable=searchable,
-                         placeholder=placeholder,
-                         insertable=insertable,
-                         cls=inp_cls,
-                          id=id,
-                          name=name,
-                          **kwargs
-                         )
-    
-    return Div(cls=cls)(uk_select)
+        trigger = re.sub(r'changed?', lambda _: f'uk-select:input from:#{id}', trigger)
+    if 'delay' not in trigger: trigger += ' delay:100ms'
+    kwargs['hx_trigger'] = trigger
+    kwargs['hx_include'] = (kwargs.get('hx_include', '') + ' this').strip()
+    sel = fh.Select(*option, hidden=True, **(select_kwargs or {}))
+    return Div(Uk_select(sel, cls_custom=stringify(cls_custom), searchable=searchable, placeholder=placeholder,
+                         insertable=insertable, cls=stringify(inp_cls), id=id, name=name or id, **kwargs), cls=stringify(cls))
 
 # %% #3b50363e
-def LabelSelect(*option,            # Options for the select dropdown (can use `Options` helper function to create) 
-             label=(),           # String or FT component for the label
-             lbl_cls=(),         # Additional classes for the label
-             inp_cls=(),         # Additional classes for the select input
-             cls=('space-y-2',), # Classes for the outer div
-             id="",              # ID for the select input
-             name="",            # Name attribute for the select input
-             placeholder="",     # Placeholder text for the select input
-             searchable=False,   # Whether the select should be searchable
-             select_kwargs=None, # Additional Arguments passed to Select
-             **kwargs):          # Additional arguments passed to Select
-    "A FormLabel and Select pair that provides default spacing and links/names them based on id"
-    lbl_cls, inp_cls, cls = map(stringify, (lbl_cls, inp_cls, cls))
-    select_kwargs = ifnone(select_kwargs, {})
-    if label:
-        lbl = FormLabel(cls=f'{lbl_cls}', fr=id)(label)
-    select = Select(*option, inp_cls=inp_cls, id=id, name=name if name else id, 
-                   placeholder=placeholder, searchable=searchable, select_kwargs=select_kwargs, **kwargs)
-    return Div(cls=cls)(lbl, select) if label else Div(cls=cls)(select)
+@delegates(Select)
+def LabelSelect(
+    *option, # Options for the select dropdown (can use `Options` helper function to create)
+    label=(), # String or FT component for the label
+    lbl_cls=(), # Additional classes for the label
+    cls=('space-y-2',), # Classes for the outer div
+    id="", # ID for the select input
+    **kwargs # Additional arguments passed to Select
+):
+    "Pair a `Select` with an optional `FormLabel` linked by `id`."
+    lbl = FormLabel(label, cls=lbl_cls, fr=id) if label else ()
+    return Div(lbl, Select(*option, id=id, **kwargs), cls=stringify(cls))
 
 # %% #443e2641
 @delegates(GenericLabelInput, but=['input_fn','cls'])
@@ -899,7 +851,7 @@ def LabelRange(label:str|FT, # FormLabel content (often text)
                lbl_cls='', # Additional classes for `FormLabel`
                input_cls='', # Additional classes for `Range`
                cls='space-y-6', # Classes on container (default is `'space-y-2'` to prevent scrunched up form elements)
-               id='', # id for `FormLabel` and `Range` (`id`, `name` and `for` attributes are set to this value)
+               id=None, # id for `FormLabel` and `Range` (`id`, `name` and `for` attributes are set to this value)
                value='', # Value for the range input
                min=None, # Minimum value
                max=None, # Maximum value
@@ -910,8 +862,7 @@ def LabelRange(label:str|FT, # FormLabel content (often text)
     "A FormLabel and Range pair that provides default spacing and links/names them based on id"
     def range_with_value(**kw): 
         return Div(Range(value=value, min=min, max=max, step=step, label=label_range, **kw))
-    return GenericLabelInput(label=label, lbl_cls=lbl_cls, input_cls=input_cls,
-                           container=Div, cls=cls, id=id, input_fn=range_with_value, **kwargs)
+    return GenericLabelInput(label, lbl_cls, input_cls, cls=cls, id=id, input_fn=range_with_value, **kwargs)
 
 # %% #2301e943
 class AT(VEnum):
