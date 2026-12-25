@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 1.0.52
+
+### New Features
+
+- Let labeled controls place the input first without changing its identity ([#171](https://github.com/AnswerDotAI/MonsterUI/pull/171)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 1.0.51
 
 ### Bug Fixes
