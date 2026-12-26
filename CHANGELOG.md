@@ -2,6 +2,13 @@
 
 <!-- do not remove -->
 
+## 1.0.53
+
+### Bug Fixes
+
+- Preserve FastHTML attributes and emit the correct DaisyUI step classes ([#173](https://github.com/AnswerDotAI/MonsterUI/pull/173)), thanks to [@jph00](https://github.com/jph00)
+
+
 ## 1.0.52
 
 ### New Features
