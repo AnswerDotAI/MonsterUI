@@ -6,22 +6,17 @@
 __all__ = ['AlertT', 'Alert', 'StepsT', 'StepT', 'Steps', 'LiStep', 'LoadingT', 'Loading', 'ToastHT', 'ToastVT', 'Toast']
 
 # %% #d623c13c
-import fasthtml.common as fh
-from .foundations import *
-from fasthtml.common import Div, Span, FT
-from fasthtml.svg import *
-from enum import auto
-from fastcore.all import *
+from fasthtml.common import Div, Span, FT, Ul, Li, Script, unqid
+from .foundations import VEnum, stringify
 
 
 # %% #60694dc8
 class AlertT(VEnum):
     "Alert styles from DaisyUI"
-    def _generate_next_value_(name, start, count, last_values): return f"alert-{name}"
-    info = auto()
-    success = auto()
-    warning = auto()
-    error = auto()
+    info = 'alert-info'
+    success = 'alert-success'
+    warning = 'alert-warning'
+    error = 'alert-error'
 
 # %% #b2109995
 def Alert(*c, # Content for Alert (often text and/or icon)
@@ -34,22 +29,20 @@ def Alert(*c, # Content for Alert (often text and/or icon)
 # %% #1f043eaf
 class StepsT(VEnum):
     "Options for Steps"
-    def _generate_next_value_(name, start, count, last_values): return f'steps-{name}'
-    vertical = auto()
-    horizonal = auto()
+    vertical = 'steps-vertical'
+    horizonal = 'steps-horizontal'
 
 # %% #c37ed9f9
 class StepT(VEnum):
     'Step styles for LiStep'
-    def _generate_next_value_(name, start, count, last_values): return f'step-{name}'
-    primary = auto()
-    secondary = auto()
-    accent = auto() 
-    info = auto()
-    success = auto()
-    warning = auto()
-    error = auto()
-    neutral = auto()
+    primary = 'step-primary'
+    secondary = 'step-secondary'
+    accent = 'step-accent'
+    info = 'step-info'
+    success = 'step-success'
+    warning = 'step-warning'
+    error = 'step-error'
+    neutral = 'step-neutral'
 
 # %% #21a7d741
 def Steps(*li, # Each `Li` represent a step (generally use `LiStep`)
@@ -69,13 +62,12 @@ def LiStep(*c, # Description for Step that goes next to bubble (often text)
 
 # %% #5e8838cf
 class LoadingT(VEnum):
-    def _generate_next_value_(name, start, count, last_values): return f'loading-{name}'
-    spinner = auto()
-    dots = auto()
-    ring = auto()
-    ball = auto()
-    bars = auto()
-    infinity = auto()
+    spinner = 'loading-spinner'
+    dots = 'loading-dots'
+    ring = 'loading-ring'
+    ball = 'loading-ball'
+    bars = 'loading-bars'
+    infinity = 'loading-infinity'
     
     xs = 'loading-xsmall'
     sm = 'loading-small'
@@ -95,17 +87,15 @@ def Loading(cls=(LoadingT.bars, LoadingT.lg), # Classes for indicator (generally
 # %% #a2c99d2e
 class ToastHT(VEnum):
     "Horizontal position for Toast"
-    def _generate_next_value_(name, start, count, last_values): return f'toast-{name}'
-    start = auto()
-    center = auto()
-    end = auto()
+    start = 'toast-start'
+    center = 'toast-center'
+    end = 'toast-end'
 
 class ToastVT(VEnum):
     "Vertical position for Toast"
-    def _generate_next_value_(name, start, count, last_values): return f'toast-{name}'
-    top = auto()
-    middle = auto()
-    bottom = auto()
+    top = 'toast-top'
+    middle = 'toast-middle'
+    bottom = 'toast-bottom'
 
 # %% #c57bac21
 def Toast(*c, # Content for toast (often test)
@@ -116,6 +106,6 @@ def Toast(*c, # Content for toast (often test)
          )->FT: # Div(Alert(...), cls='toast')
     "Toasts are stacked announcements, positioned on the corner of page."
     a = Alert(*c, cls=alert_cls)
-    _id = fh.unqid()
-    js = '''(() => setTimeout(() => document.querySelector('[data-mui="%s"]').remove(),%s))()'''%(_id,dur*1000)
-    return Div(a, NotStr(f"<script>{js}</script>"), data_mui=_id, cls=('toast', stringify(cls)), **kwargs)
+    _id = unqid()
+    js = rf"""(() => setTimeout(() => document.querySelector('[data-mui="{_id}"]').remove(),{dur*1000}))()"""
+    return Div(a, Script(js), data_mui=_id, cls=('toast', stringify(cls)), **kwargs)

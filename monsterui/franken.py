@@ -21,23 +21,16 @@ __all__ = ['Textarea', 'franken_class_map', 'spy_js', 'spy_scrolling', 'TextT', 
            'ApexChart', 'ScrollSpy', 'LoaderButton', 'ToggleBtn']
 
 # %% #a9b7e605
+import json, mistletoe, pathlib
 import fasthtml.common as fh
-from .foundations import *
-from fasthtml.common import Div, P, Span, FT
-from enum import Enum, auto
-from fasthtml.components import Uk_select,Uk_input_tag,Uk_icon,Uk_input_range, Uk_chart
-from functools import partial
-from itertools import zip_longest
-from typing import Union, Tuple, Optional, Sequence
-from fastcore.all import *
-import copy, re, os
-import pathlib
-from mistlefoot import ExtendedHtmlRenderer
-from mistletoe.span_token import Image
-import mistletoe
-from lxml import html, etree
 import fasthtml.components as fh_comp
-import json
+from fasthtml.common import *
+from fasthtml.components import Uk_select, Uk_icon, Uk_input_range, Uk_chart
+from fastcore.meta import delegates
+from .foundations import VEnum, stringify, str2ukcls
+from enum import Enum, auto
+from mistlefoot import ExtendedHtmlRenderer
+from lxml import html, etree
 
 # %% #777a9672
 class TextT(VEnum):
@@ -1586,7 +1579,7 @@ def ApexChart(*,
               **kws, # Additional args for the outer container
               )->FT:  # Div(Uk_chart(Script(...)))
     "Apex chart component"
-    js=NotStr(f"<script type='application/json'>{json.dumps(opts)}</script>")
+    js = fh.Script(json.dumps(opts), type='application/json')
     return Div(Uk_chart(js), cls=stringify(cls), **kws)
 
 # %% #42137142
