@@ -16,8 +16,7 @@ from fastcore.all import *
 def stringify(o # String, Tuple, or Enum options we want stringified
              ): # String that can be passed FT comp args (such as `cls=`)
     "Converts input types into strings that can be passed to FT components"  
-    if is_listy(o): return ' '.join(map(str,o)) if o else ""
-    return o.__str__()
+    return ' '.join(map(str,o)) if is_listy(o) else str(o)
 
 # %% #4a38717d
 def str2ukcls(base, txt): return f"uk-{base}-{txt.replace('_', '-')}".strip('-')
